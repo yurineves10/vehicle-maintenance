@@ -1,157 +1,119 @@
 # 🚗 Vehicle Maintenance Control System
 
-Sistema de controle de manutenção de veículos desenvolvido com Java 21 + Spring Boot 3.4.1.
+Sistema de controle de manutenção de veículos desenvolvido com **Java 21** e **Spring Boot 3.4.1**.
 
 ## 📋 Sobre o Projeto
 
-API REST para gerenciamento de manutenções de veículos, com autenticação JWT, cache Redis e alertas automáticos para manutenções vencidas.
+API REST para gerenciamento de manutenções de veículos, permitindo o cadastro de veículos, controle de revisões, autenticação segura com JWT e geração automática de alertas para manutenções vencidas.
 
-## 🚀 Stack Tecnológica
+## 🚀 Tecnologias Utilizadas
 
-- **Java 21** + **Spring Boot 3.4.1**
-- **Spring Security** + **JWT** (autenticação stateless)
-- **PostgreSQL 16** (banco de dados)
-- **Redis 7** (cache)
-- **Spring Scheduler** (alertas automáticos)
-- **Hibernate** + **Spring Data JPA**
-- **Swagger/OpenAPI** (documentação)
-- **Docker** + **Docker Compose**
-- **Gradle**
-- **Lombok**
+* Java 21
+* Spring Boot 3.4.1
+* Spring Security + JWT
+* PostgreSQL 16
+* Redis 7
+* Spring Data JPA + Hibernate
+* Spring Scheduler
+* Docker + Docker Compose
+* Swagger/OpenAPI
+* Gradle
+* Lombok
 
 ## ✨ Funcionalidades
 
-- ✅ Cadastro e autenticação de usuários com JWT
-- ✅ CRUD completo de veículos
-- ✅ CRUD completo de manutenções
-- ✅ Cache Redis nos endpoints de listagem (TTL 10 minutos)
-- ✅ Scheduler que verifica manutenções vencidas a cada 60 segundos
-- ✅ Geração automática de alertas (DATE_DUE, OVERDUE)
-- ✅ API documentada com Swagger UI
+* ✅ Cadastro e autenticação de usuários com JWT
+* ✅ CRUD completo de veículos
+* ✅ CRUD completo de manutenções
+* ✅ Cache Redis nos endpoints de listagem (TTL de 10 minutos)
+* ✅ Scheduler que verifica manutenções vencidas a cada 60 segundos
+* ✅ Geração automática de alertas (DATE_DUE e OVERDUE)
+* ✅ Documentação completa da API com Swagger
 
 ## 🏗️ Arquitetura
+
+```text
 src/
+├── config/
+├── controller/
+├── dto/
+├── entity/
+├── repository/
+├── scheduler/
+├── security/
+└── service/
+```
 
-├── config/          # Configurações (Security, Redis)
+## 🐳 Executando com Docker
 
-├── controller/      # Endpoints REST
-
-├── dto/             # Data Transfer Objects
-
-├── entity/          # Entidades JPA
-
-├── repository/      # Repositórios Spring Data
-
-├── scheduler/       # Scheduler de alertas
-
-├── security/        # JWT Filter e Service
-
-└── service/         # Regras de negócio
-
-## ⚙️ Pré-requisitos
-
-- Java 21
-- Docker e Docker Compose
-
-## 🐳 Como Rodar
-
-**1. Clone o repositório:**
 ```bash
 git clone https://github.com/yurineves10/vehicle-maintenance.git
 cd vehicle-maintenance
-```
 
-**2. Suba os containers:**
-```bash
 docker compose up -d
-```
 
-**3. Crie as tabelas no banco:**
-```bash
-docker exec vehicle_postgres psql -U postgres -d vehicle_maintenance -c "
-CREATE TABLE IF NOT EXISTS users (id BIGSERIAL PRIMARY KEY, name VARCHAR(255) NOT NULL, email VARCHAR(255) NOT NULL UNIQUE, password VARCHAR(255) NOT NULL, role VARCHAR(50) NOT NULL, created_at TIMESTAMP NOT NULL);
-CREATE TABLE IF NOT EXISTS vehicles (id BIGSERIAL PRIMARY KEY, plate VARCHAR(20) NOT NULL UNIQUE, brand VARCHAR(100) NOT NULL, model VARCHAR(100) NOT NULL, year INTEGER NOT NULL, current_mileage INTEGER, created_at TIMESTAMP NOT NULL, user_id BIGINT);
-CREATE TABLE IF NOT EXISTS maintenances (id BIGSERIAL PRIMARY KEY, type VARCHAR(100) NOT NULL, description TEXT, performed_at DATE NOT NULL, next_due_date DATE, next_due_mileage INTEGER, cost NUMERIC(10,2), mileage_at_service INTEGER, status VARCHAR(50) NOT NULL, created_at TIMESTAMP NOT NULL, vehicle_id BIGINT);
-CREATE TABLE IF NOT EXISTS alerts (id BIGSERIAL PRIMARY KEY, type VARCHAR(50) NOT NULL, message VARCHAR(255) NOT NULL, is_read BOOLEAN NOT NULL DEFAULT false, created_at TIMESTAMP NOT NULL, maintenance_id BIGINT);"
-```
-
-**4. Rode a aplicação:**
-```bash
 ./gradlew bootRun
 ```
 
-**5. Acesse o Swagger:**
+## 📄 Documentação
+
+Swagger UI:
+
 http://localhost:8080/swagger-ui/index.html
 
 ## 🔐 Autenticação
 
-Todos os endpoints (exceto `/api/auth/**`) exigem token JWT.
+Todos os endpoints, exceto `/api/auth/**`, exigem autenticação via JWT.
 
-**Registro:**
+### Registro
+
 ```http
 POST /api/auth/register
-Content-Type: application/json
-
-{
-  "name": "João Silva",
-  "email": "joao@email.com",
-  "password": "123456"
-}
 ```
 
-**Login:**
+### Login
+
 ```http
 POST /api/auth/login
-Content-Type: application/json
-
-{
-  "email": "joao@email.com",
-  "password": "123456"
-}
 ```
 
-Use o token retornado no header das requisições:
+Após o login:
+
+```text
 Authorization: Bearer <token>
+```
 
-## 📡 Endpoints
-
-### Autenticação
-| Método | Endpoint | Descrição |
-|--------|----------|-----------|
-| POST | `/api/auth/register` | Cadastrar usuário |
-| POST | `/api/auth/login` | Login |
+## 📡 Principais Endpoints
 
 ### Veículos
-| Método | Endpoint | Descrição |
-|--------|----------|-----------|
-| POST | `/api/vehicles` | Criar veículo |
-| GET | `/api/vehicles` | Listar todos (com cache) |
-| GET | `/api/vehicles/{id}` | Buscar por ID |
-| PUT | `/api/vehicles/{id}` | Atualizar |
-| DELETE | `/api/vehicles/{id}` | Deletar |
+
+* POST /api/vehicles
+* GET /api/vehicles
+* GET /api/vehicles/{id}
+* PUT /api/vehicles/{id}
+* DELETE /api/vehicles/{id}
 
 ### Manutenções
-| Método | Endpoint | Descrição |
-|--------|----------|-----------|
-| POST | `/api/maintenances` | Criar manutenção |
-| GET | `/api/maintenances` | Listar todas |
-| GET | `/api/maintenances/{id}` | Buscar por ID |
-| GET | `/api/maintenances/vehicle/{id}` | Listar por veículo |
-| PUT | `/api/maintenances/{id}` | Atualizar |
-| DELETE | `/api/maintenances/{id}` | Deletar |
+
+* POST /api/maintenances
+* GET /api/maintenances
+* GET /api/maintenances/{id}
+* GET /api/maintenances/vehicle/{id}
+* PUT /api/maintenances/{id}
+* DELETE /api/maintenances/{id}
 
 ### Alertas
-| Método | Endpoint | Descrição |
-|--------|----------|-----------|
-| GET | `/api/alerts` | Listar todos |
-| GET | `/api/alerts/unread` | Listar não lidos |
-| PUT | `/api/alerts/{id}/read` | Marcar como lido |
+
+* GET /api/alerts
+* GET /api/alerts/unread
+* PUT /api/alerts/{id}/read
 
 ## 🔄 Scheduler de Alertas
 
-O sistema verifica automaticamente a cada **60 segundos** se há manutenções:
-- **DATE_DUE**: vencendo nos próximos 7 dias
-- **OVERDUE**: já vencidas
+O sistema verifica automaticamente:
+
+* DATE_DUE → manutenção vencendo nos próximos 7 dias.
+* OVERDUE → manutenção já vencida.
 
 ## 🐳 Docker Compose
 
@@ -161,15 +123,26 @@ services:
     image: postgres:16
     ports:
       - "5433:5432"
+
   redis:
     image: redis:7-alpine
     ports:
       - "6379:6379"
 ```
 
-> ⚠️ O PostgreSQL roda na porta **5433** para evitar conflito com instalações locais.
+⚠️ O PostgreSQL roda na porta **5433** para evitar conflitos com instalações locais.
 
-## 👤 Autor
+## 📸 Screenshots
 
-**Yuri Neves**  
-[GitHub](https://github.com/yurineves10)
+* Swagger UI
+* Login JWT
+* Endpoint de Alertas
+* Containers Docker em execução
+
+## 👨‍💻 Autor
+
+**Yuri Neves**
+
+GitHub: https://github.com/yurineves10
+
+LinkedIn: https://www.linkedin.com/in/yuri-neves-74a3523ba/
